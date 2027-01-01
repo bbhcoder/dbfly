@@ -1,0 +1,16 @@
+[Unit]
+Description=dbfly HTAP Edge-Native Database (Podman)
+After=network-online.target
+
+[Container]
+Image=ghcr.io/bbhcoder/dbfly:latest
+ContainerName=dbfly
+PublishPort=8080:8080
+PublishPort=50051:50051
+Volume=dbfly-data:/var/lib/dbfly:Z
+
+[Service]
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

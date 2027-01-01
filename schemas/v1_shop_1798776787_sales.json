@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "tables": [
+    {
+      "name": "orders",
+      "columns": [
+        { "name": "code", "col_type": "text" },
+        { "name": "total", "col_type": "int" }
+      ]
+    }
+  ]
+}

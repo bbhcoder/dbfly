@@ -1,0 +1,9 @@
+target/
+.git/
+.github/
+clients/
+dbfly_data/
+*.log
+*.toml
+!Cargo.toml
+!packaging/dbfly.toml

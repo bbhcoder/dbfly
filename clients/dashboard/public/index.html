@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>dbfly Fast Dashboard</title>
+  <style>
+    body { font-family: monospace; background: #0f172a; color: #e2e8f0; margin: 20px; }
+    input, button { padding: 8px 12px; background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #334155; }
+    .row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .hidden { display: none; }
+    pre { background: #020617; border: 1px solid #1e293b; padding: 14px; border-radius: 6px; overflow: auto; max-height: 70vh; }
+    .badge { color: #38bdf8; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>dbfly Fast Dashboard</h2>
+  <div id="loginBox" class="row">
+    <input id="tokenInput" type="password" value="root_token" placeholder="Access Token" />
+    <button onclick="login()">Login</button>
+  </div>
+
+  <div id="appBox" class="hidden">
+    <div class="row">
+      <button onclick="loadTab('clusters')">1. Clusters & Stats</button>
+      <button onclick="loadTab('users')">2. Users & RBAC</button>
+      <button onclick="showTableTab()">3. Table Info</button>
+      <button onclick="runBench()">4. Speed Benchmark (100x)</button>
+      <button onclick="logout()">Logout</button>
+    </div>
+
+    <div id="tableControls" class="row hidden">
+      <input id="tbCluster" placeholder="cluster" />
+      <input id="tbDb" placeholder="db" value="sales" />
+      <input id="tbName" placeholder="table" value="orders" />
+      <button onclick="loadTableInfo()">Inspect Table</button>
+    </div>
+
+    <div class="row">
+      <span id="statusLine" class="badge">Ready</span>
+    </div>
+    <pre id="logOut">Select a tab...</pre>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

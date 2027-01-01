@@ -1,0 +1,19 @@
+[Unit]
+Description=dbfly HTAP Edge-Native Database Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dbfly
+Group=dbfly
+Environment=DBFLY_CONFIG=/etc/dbfly/dbfly.toml
+ExecStart=/usr/bin/dbfly
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+StateDirectory=dbfly
+ConfigurationDirectory=dbfly
+
+[Install]
+WantedBy=multi-user.target

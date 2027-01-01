@@ -1,0 +1,25 @@
+[2027-01-01T04:50:41Z] [logs.table]
+{
+  "cluster": "log_test_1798779040890",
+  "columns": [
+    "item",
+    "price"
+  ],
+  "data": [
+    {
+      "fields": {
+        "item": {
+          "Text": "SSD"
+        },
+        "price": {
+          "Int": 300
+        }
+      },
+      "row_id": 1
+    }
+  ],
+  "db": "shop",
+  "tb": "orders",
+  "total_rows": 1
+}
+--------------------------------------------------

@@ -1,0 +1,48 @@
+syntax = "proto3";
+package dbfly;
+
+service Dbfly {
+  rpc CreateCluster(CreateClusterReq) returns (Ack);
+  rpc SetClusterState(ClusterStateReq) returns (Ack);
+  rpc CreateTable(CreateTableReq) returns (Ack);
+  rpc AddColumn(AddColumnReq) returns (AddColumnRes);
+  rpc PutRow(PutRowReq) returns (Ack);
+  rpc DeleteRow(DeleteRowReq) returns (DeleteRowRes);
+  rpc GetRow(GetRowReq) returns (GetRowRes);
+  rpc ScanColumn(ScanColumnReq) returns (ScanColumnRes);
+  rpc PreDeployCheck(PreDeployReq) returns (PreDeployRes);
+}
+
+message Ack { bool ok = 1; }
+message Value {
+  oneof kind {
+    bool null_val = 1;
+    bool bool_val = 2;
+    int64 int_val = 3;
+    double float_val = 4;
+    string text_val = 5;
+    bytes bytes_val = 6;
+  }
+}
+message CreateClusterReq { string cluster_id = 1; uint64 cache_capacity = 2; }
+message ClusterStateReq { string cluster_id = 1; string state = 2; }
+message CreateTableReq { string cluster_id = 1; uint32 table_id = 2; string table_name = 3; }
+message AddColumnReq { string cluster_id = 1; uint32 table_id = 2; string name = 3; string col_type = 4; }
+message AddColumnRes { uint32 field_id = 1; }
+message PutRowReq { string cluster_id = 1; uint32 table_id = 2; uint64 row_id = 3; string role = 4; map<string, Value> fields = 5; }
+message DeleteRowReq { string cluster_id = 1; uint32 table_id = 2; uint64 row_id = 3; }
+message DeleteRowRes { bool deleted = 1; }
+message GetRowReq { string cluster_id = 1; uint32 table_id = 2; uint64 row_id = 3; string role = 4; }
+message GetRowRes { bool found = 1; map<string, Value> fields = 2; }
+message ScanColumnReq { string cluster_id = 1; uint32 table_id = 2; string col_name = 3; string role = 4; }
+message ColumnEntry { uint64 row_id = 1; Value value = 2; }
+message ScanColumnRes { repeated ColumnEntry entries = 1; }
+message PreDeployReq { string cluster_id = 1; uint32 table_id = 2; uint32 field_id = 3; string change_kind = 4; string target_value = 5; }
+message PreDeployRes {
+  uint64 current_version = 1;
+  uint64 next_version = 2;
+  bool safe = 3;
+  uint64 scanned_rows = 4;
+  repeated uint64 failing_row_ids = 5;
+  repeated string warnings = 6;
+}

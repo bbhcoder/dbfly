@@ -1,0 +1,45 @@
+[package]
+name = "dbfly"
+version = "0.1.0"
+edition = "2021"
+description = "High-performance HTAP edge-native database engine"
+license = "MIT"
+
+[dependencies]
+fjall = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+bincode = "1"
+thiserror = "2"
+moka = { version = "0.12", features = ["sync"] }
+tonic = "0.12"
+prost = "0.13"
+axum = { version = "0.7", features = ["ws"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "net", "signal"] }
+toml = "1.2.3"
+reqwest = { version = "0.13.6", features = ["json"] }
+
+[build-dependencies]
+tonic-build = "0.12"
+
+[dev-dependencies]
+tempfile = "3"
+tokio-stream = { version = "0.1", features = ["net"] }
+
+[package.metadata.deb]
+maintainer = "bbhcoder"
+section = "database"
+priority = "optional"
+assets = [
+    ["target/release/dbfly", "usr/bin/dbfly", "755"],
+    ["packaging/dbfly.toml", "etc/dbfly/dbfly.toml", "644"],
+    ["packaging/systemd/dbfly.service", "lib/systemd/system/dbfly.service", "644"],
+]
+conf-files = ["/etc/dbfly/dbfly.toml"]
+
+[package.metadata.generate-rpm]
+assets = [
+    { source = "target/release/dbfly", dest = "/usr/bin/dbfly", mode = "755" },
+    { source = "packaging/dbfly.toml", dest = "/etc/dbfly/dbfly.toml", mode = "644", config = true },
+    { source = "packaging/systemd/dbfly.service", dest = "/usr/lib/systemd/system/dbfly.service", mode = "644" },
+]
