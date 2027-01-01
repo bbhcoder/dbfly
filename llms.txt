@@ -1,0 +1,147 @@
+# dbfly LLM Context Guide
+
+> Single-binary Rust multi-tenant HTAP database with MVCC lock-free reads, secondary sorted indexes, atomic transactions, and unified HTTP (`/v1/exec`), WebSocket (`/ws`), and gRPC interfaces.
+
+## Core Endpoint
+- HTTP (IPv4): `POST http://127.0.0.1:8080/v1/exec`
+- HTTP (IPv6): `POST http://[::1]:8080/v1/exec`
+- Header: `Content-Type: application/json`
+
+### Request Envelope
+```json
+{
+  "token": "root_token",
+  "target": "<target>",
+  "action": "<action>",
+  "payload": {}
+}
+```
+
+### Response Envelope
+```json
+{ "ok": true, "data": {} }
+```
+
+## FieldValue Encoding (CRITICAL)
+All field values MUST use Rust enum JSON tagging:
+- Text: `{"Text": "hello"}`
+- Int: `{"Int": 42}`
+- Float: `{"Float": 3.14}`
+- Bool: `{"Bool": true}`
+- Bytes: `{"Bytes": [1, 2, 3]}`
+
+Do NOT pass raw JSON primitives (e.g., `"hello"` or `42`) inside `fields` or `val`.
+
+## Targets & Payloads
+
+### 1. `row`
+- `create` / `update`:
+  `{"cluster":"c","db":"d","tb":"t","row":1,"fields":{"name":{"Text":"Ali"},"age":{"Int":30}}}`
+- `get` / `delete`:
+  `{"cluster":"c","db":"d","tb":"t","row":1}`
+
+### 2. `tx` (Atomic Transactions)
+- `commit`:
+  ```json
+  {
+    "cluster": "c",
+    "ops": [
+      {"op": "put", "db": "d", "tb": "t", "row": 1, "fields": {"price": {"Int": 100}}},
+      {"op": "delete", "db": "d", "tb": "t", "row": 2}
+    ]
+  }
+  ```
+
+### 3. `index` (Secondary Sorted Indexes)
+- `create`:
+  `{"cluster":"c","db":"d","tb":"t","col":"price"}`
+  Automatically accelerates `eq`, `gt`, `gte`, `lt`, `lte` filters in `query.select`, `query.aggregate`, and `query.join`.
+
+### 4. `col` & `field`
+- `col.scan`: `{"cluster":"c","db":"d","tb":"t","col":"age"}`
+- `col.add`: `{"cluster":"c","db":"d","tb":"t","name":"email","col_type":"text"}`
+- `field.add` / `field.up`: `{"cluster":"c","db":"d","tb":"t","row":1,"col":"price","value":{"Int":100}}`
+- `field.del`: `{"cluster":"c","db":"d","tb":"t","row":1,"col":"price"}`
+- `field.migrate`: `{"cluster":"c","db":"d","tb":"t","from_col":"old","to_col":"new","target_type":"text"}`
+
+### 5. `query` (MVCC Lock-Free Reads + Mutations)
+- `select`:
+  ```json
+  {
+    "cluster": "c", "db": "d", "tb": "t",
+    "where": [
+      {"col": "age", "op": "gte", "val": {"Int": 18}},
+      {"col": "active", "op": "eq", "val": {"Bool": true}}
+    ],
+    "logic": "and",
+    "order_by": "age",
+    "order": "desc",
+    "offset": 0,
+    "limit": 50
+  }
+  ```
+- `aggregate` (Columnar Pushdown):
+  ```json
+  {
+    "cluster": "c", "db": "d", "tb": "t",
+    "op": "sum",
+    "col": "amount",
+    "group_by": "cat_id",
+    "where": []
+  }
+  ```
+  Supported `op`: `count`, `sum`, `avg`, `min`, `max`.
+- `join` (Cross-DB `inner` / `left`):
+  ```json
+  {
+    "cluster": "c",
+    "kind": "inner",
+    "limit": 200,
+    "left": {"db": "sales", "tb": "orders", "on": "cat_id", "where": []},
+    "right": {"db": "meta", "tb": "cats", "on": "id"}
+  }
+  ```
+- `update`: `{"cluster":"c","db":"d","tb":"t","where":[{"col":"age","op":"eq","val":{"Int":30}}],"logic":"and","set":{"age":{"Int":31}}}`
+- `delete`: `{"cluster":"c","db":"d","tb":"t","where":[{"col":"age","op":"lt","val":{"Int":18}}],"logic":"and"}`
+- Supported filter `op`: `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `contains`. Supported `logic`: `and`, `or`.
+
+### 6. `schema` & `logs`
+- `schema.apply`: `{"cluster":"c","db":"d","tb":"t","expected_version":1,"columns":[{"name":"email","col_type":"text"}]}`
+- `schema.precheck`: validates breaking changes before deployment.
+- `schema.version`: returns current schema version.
+- `logs.table` / `logs.db` / `logs.cluster`: `{"cluster":"c","db":"d","tb":"t","out_file":"./logs/orders.txt"}`
+
+### 7. `cluster` / `db` / `tb` / `user`
+- `cluster`: `create`, `list`, `stats`, `enable`, `idle`, `disable`
+- `db` / `tb`: `create`, `list`, `info`
+- `user`: `create`, `list`, `grant`, `revoke`, `report` (RBAC hierarchy: Cluster > DB > Table)
+
+### 8. `setup` (root only)
+- `init` / `set`:
+  ```json
+  {
+    "path": "dbfly.toml",
+    "mode": "cluster",
+    "node_id": "edge",
+    "nodes": 2,
+    "http_ports": [8080, 8081],
+    "grpc_ports": [50051, 50052],
+    "bind_ipv4": true,
+    "bind_ipv6": true,
+    "max_cpu_cores": 2,
+    "max_ram_mb": 256,
+    "idle_secs": 60
+  }
+  ```
+- `get`: `{"path":"dbfly.toml"}`
+
+### 9. `edge` (root only)
+- `peer.add`: `{"node_id":"edge-2","url":"http://127.0.0.1:8081","secret":"root_token"}`
+- `route.set`: `{"cluster":"remote_c","node_id":"edge-2"}`
+- `sync.add`: `{"id":"r1","src_cluster":"shop","src_db":"sales","src_tb":"orders","target_node":"edge-2","target_cluster":"analytics","target_db":"bi","target_tb":"orders","webhook_url":null}`
+- `status` / `peer.list` / `route.list`: `{}`
+
+## Official SDK Usage
+- **Node.js** (`clients/sdk/dbfly_v1.js`): `dbfly.at(url).as(token).row('create', {...})`
+- **PHP** (`clients/sdk/dbfly_v1.php`): `(new DbflyV1($url, $token))->row('create', [...])`
+- **Python** (`clients/sdk/dbfly_v1.py`): `DbflyV1(url, token).row('create', {...})`
