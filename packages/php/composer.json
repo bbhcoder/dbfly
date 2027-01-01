@@ -1,0 +1,12 @@
+{
+  "name": "bbhcoder/dbfly",
+  "description": "Official zero-dependency PHP client for dbfly HTAP database",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.0"
+  },
+  "autoload": {
+    "files": ["src/DbflyV1.php"]
+  }
+}
