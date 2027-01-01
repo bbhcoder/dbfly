@@ -1,0 +1,21 @@
+{
+  "version": "0.1.0",
+  "description": "High-performance HTAP edge-native database engine",
+  "homepage": "https://github.com/bbhcoder/dbfly",
+  "license": "MIT",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/bbhcoder/dbfly/releases/download/v0.1.0/dbfly-windows-x86_64.zip",
+      "hash": "b0d13fca3609eea35972fd42d6bc1247db3fbdbe8b84a8f62b8f32fd2312e873"
+    }
+  },
+  "bin": "dbfly.exe",
+  "checkver": "github",
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/bbhcoder/dbfly/releases/download/v$version/dbfly-windows-x86_64.zip"
+      }
+    }
+  }
+}
