@@ -4,6 +4,11 @@ version = "0.1.0"
 edition = "2021"
 description = "High-performance HTAP edge-native database engine"
 license = "MIT"
+repository = "https://github.com/bbhcoder/dbfly"
+homepage = "https://github.com/bbhcoder/dbfly"
+readme = "README.md"
+keywords = ["database", "htap", "edge", "lsm", "mvcc"]
+categories = ["database-implementations"]
 
 [dependencies]
 fjall = "2"
