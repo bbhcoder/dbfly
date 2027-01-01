@@ -1,0 +1,15 @@
+pkgname=dbfly-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="High-performance HTAP edge-native database engine"
+arch=('x86_64')
+url="https://github.com/bbhcoder/dbfly"
+license=('MIT')
+provides=('dbfly')
+conflicts=('dbfly')
+source=("https://github.com/bbhcoder/dbfly/releases/download/v${pkgver}/dbfly-linux-x86_64.tar.gz")
+sha256sums=('e45b0476220a1dd1de2ac4b0e99e32f2e39c160cf92c19288d65dfdbc34df938')
+
+package() {
+  install -Dm755 "${srcdir}/dbfly" "${pkgdir}/usr/bin/dbfly"
+}
